@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1324">
+    <meta name="description" content="A clear, live weather forecast and radar map for cities around the world.">
+    <title>Atmos — Live Weather &amp; Radar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer crossorigin=""></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Atmos home">
+          <span class="brand-mark" aria-hidden="true">◉</span>
+          <span>atmos</span>
+        </a>
+
+        <form class="search-form" id="search-form" role="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <label class="sr-only" for="city-input">Search for a city</label>
+          <input id="city-input" name="city" type="search" placeholder="Search city or click map…" autocomplete="off" required>
+          <button id="search-button" type="submit"><span>Search</span></button>
+        </form>
+
+        <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" title="Hear live ambient weather soundscape">
+          <span class="sound-icon" id="sound-icon" aria-hidden="true">🔇</span>
+          <span id="sound-label">Soundscape</span>
+        </button>
+      </header>
+
+      <p class="status-message" id="status-message" role="status" aria-live="polite">Search a city above, or click anywhere on the world map.</p>
+
+      <section class="weather-content" id="weather-content" aria-live="polite" hidden>
+        <div class="dashboard-top">
+          <article class="current-card">
+            <div class="current-header">
+              <div>
+                <h1 id="city-name"></h1>
+                <p class="local-date" id="local-date"></p>
+              </div>
+              <span class="weather-emoji" id="current-icon" aria-hidden="true"></span>
+            </div>
+            <div class="current-temp-block">
+              <div class="temperature" id="current-temperature"></div>
+              <div class="condition-block">
+                <p class="condition" id="current-condition"></p>
+                <p class="high-low" id="high-low"></p>
+              </div>
+            </div>
+          </article>
+
+          <div class="metrics-grid" aria-label="Current weather metrics">
+            <div class="metric-tile">
+              <span class="metric-label"><span aria-hidden="true">🌡️</span> Feels like</span>
+              <strong class="metric-value" id="feels-like"></strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label"><span aria-hidden="true">💧</span> Humidity</span>
+              <strong class="metric-value" id="humidity"></strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label"><span aria-hidden="true">💨</span> Wind</span>
+              <strong class="metric-value" id="wind"></strong>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-label"><span aria-hidden="true">🌧️</span> Precipitation</span>
+              <strong class="metric-value" id="rain"></strong>
+            </div>
+          </div>
+        </div>
+
+        <section class="planner-section card-panel" aria-labelledby="planner-title">
+          <div class="panel-heading">
+            <h2 id="planner-title">Smart day planner</h2>
+            <span class="panel-note">Actionable summary</span>
+          </div>
+          <div class="planner-grid">
+            <div class="planner-item">
+              <span class="planner-label">Best outdoor window</span>
+              <strong class="planner-value" id="best-window"></strong>
+              <span class="planner-detail" id="best-window-detail"></span>
+            </div>
+            <div class="planner-item">
+              <span class="planner-label">Umbrella check</span>
+              <strong class="planner-value" id="umbrella-check"></strong>
+              <span class="planner-detail" id="umbrella-detail"></span>
+            </div>
+            <div class="planner-item">
+              <span class="planner-label">What to wear</span>
+              <strong class="planner-value" id="wear-advice"></strong>
+              <span class="planner-detail" id="wear-detail"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="hourly-section card-panel" aria-labelledby="hourly-title">
+          <div class="panel-heading">
+            <h2 id="hourly-title">Hourly forecast</h2>
+            <span class="panel-note">Next 12 hours</span>
+          </div>
+          <div class="hourly-strip" id="hourly-grid"></div>
+        </section>
+
+        <section class="forecast-section card-panel" aria-labelledby="forecast-title">
+          <div class="panel-heading">
+            <h2 id="forecast-title">5-day forecast</h2>
+            <span class="panel-note">°C</span>
+          </div>
+          <div class="forecast-list" id="forecast-grid"></div>
+        </section>
+      </section>
+
+      <section class="map-section card-panel" aria-labelledby="map-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="map-title">Weather &amp; Radar Map</h2>
+            <p class="panel-sub">Click anywhere on the map to inspect live weather</p>
+          </div>
+          <div class="map-meta">
+            <button type="button" class="world-view-button" id="world-view-button">World view</button>
+            <button type="button" class="radar-toggle is-active" id="radar-toggle" aria-pressed="true">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="radar-label">Live radar</span>
+            </button>
+            <span class="map-coords" id="map-coords">Click map to pick</span>
+          </div>
+        </div>
+        <div class="weather-map" id="weather-map" role="region" aria-label="Interactive world weather map"></div>
+        <div class="radar-legend" id="radar-legend" aria-label="Precipitation intensity legend">
+          <span class="legend-title">Precipitation</span>
+          <ul class="legend-items">
+            <li><span class="legend-swatch swatch-light" aria-hidden="true"></span>Light</li>
+            <li><span class="legend-swatch swatch-moderate" aria-hidden="true"></span>Moderate</li>
+            <li><span class="legend-swatch swatch-heavy" aria-hidden="true"></span>Heavy</li>
+            <li><span class="legend-swatch swatch-intense" aria-hidden="true"></span>Intense</li>
+            <li><span class="legend-swatch swatch-severe" aria-hidden="true"></span>Severe / Hail</li>
+          </ul>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Atmos Weather</span>
+        <span>Data by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> &amp; <a href="https://www.rainviewer.com/" target="_blank" rel="noreferrer">RainViewer</a></span>
+      </footer>
+    </main>
+  </body>
+</html>
